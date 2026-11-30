@@ -26,7 +26,7 @@ Wrapper scripts for Linux kernel profiling tools (perf, turbostat, intel-speed-s
 - `--record-opts`, `--trace-cmd-record-opts` — Extra options for perf/trace-cmd
 - `--base-freq`, `--turbo-freq`, `--core-power` — Turbostat frequency/power settings
 - `--sysfs-trace-setup`, `--sysfs-trace-cleanup` — Setup/cleanup commands for sysfs-trace
-- `interval` is no longer accepted; migrate it to `turbostat-interval`, which affects only turbostat and not perf bucketing
+- Run files must use `turbostat-interval`; the former `interval` parameter fails multiplex validation and affects neither perf bucketing nor stop-time processing
 
 ## Conventions
 - Primary branch is `master`

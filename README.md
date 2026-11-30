@@ -30,12 +30,13 @@ The start script accepts these parameters:
 - `--sysfs-trace-cleanup <cmd>` — Cleanup commands for sysfs-trace (repeatable)
 
 The stop script additionally accepts:
+- `--turbostat-interval <seconds>` — Accepted for compatibility with the shared start/stop parameter list; stop ignores it because the interval is applied during start
 - `--perf-gen-local-report <ON|OFF>` — Generate an additional human-readable `perf-report.txt` alongside the archived `perf.data` (default: `OFF`). `kerneltools-stop` itself takes this as a no-argument flag; `rickshaw.json`'s `param_regex` rewrites `ON` to the bare flag and drops `OFF` (and its value) entirely before the script ever sees it -- mirroring the same ON/OFF-fixup convention used by bench-trafficgen for its own no-argument flags.
 - `--sysfs-trace-collection <system|per-cpu>` — Trace buffer collection mode (default: `per-cpu`)
 
 ### Breaking change
 
-The former `interval` parameter has been removed. Migrate run-file settings from `interval` to `turbostat-interval`; old configurations using `interval` fail with a migration error. `turbostat-interval` affects only turbostat and not perf bucketing.
+The former `interval` parameter has been removed. Migrate run-file settings from `interval` to `turbostat-interval`; run files using `interval` fail multiplex validation before commands are generated. `turbostat-interval` affects only turbostat and not perf bucketing.
 
 ### Perf CDM metrics
 
