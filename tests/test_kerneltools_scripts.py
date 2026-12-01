@@ -76,3 +76,27 @@ def test_missing_turbostat_interval_value_fails(script_name, tmp_path):
 
     assert result.returncode != 0
     assert "requires an argument" in read_script_log(script_name, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "interval_value",
+    [
+        "--perf-bucket-ms=5000",
+        "",
+        "0",
+        "00",
+        "-1",
+        "1.5",
+        "abc",
+    ],
+)
+@pytest.mark.parametrize("script_name", ["kerneltools-start", "kerneltools-stop"])
+def test_invalid_turbostat_interval_value_fails(
+    script_name, interval_value, tmp_path
+):
+    result = run_script(script_name, ["--turbostat-interval", interval_value], tmp_path)
+
+    assert result.returncode != 0
+    assert "--turbostat-interval must be a positive integer" in read_script_log(
+        script_name, tmp_path
+    )

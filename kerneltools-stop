@@ -62,6 +62,12 @@ while true; do
             shift;
             ;;
         --turbostat-interval)
+            case "$1" in
+                ''|*[!0-9]*|0*)
+                    echo "--turbostat-interval must be a positive integer"
+                    exit 1
+                    ;;
+            esac
             shift;
             echo "ignoring --turbostat-interval during stop; it is applied during start"
             ;;

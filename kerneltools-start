@@ -70,6 +70,12 @@ while true; do
             echo "setting turbo_freq=$turbo_freq"
             ;;
         --turbostat-interval)
+            case "$val" in
+                ''|*[!0-9]*|0*)
+                    echo "--turbostat-interval must be a positive integer"
+                    exit 1
+                    ;;
+            esac
             turbostat_interval=$val
             echo "setting turbostat_interval=$turbostat_interval"
             echo "effective turbostat interval: $turbostat_interval seconds"
