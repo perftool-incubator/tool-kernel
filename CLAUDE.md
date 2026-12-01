@@ -27,6 +27,7 @@ Wrapper scripts for Linux kernel profiling tools (perf, turbostat, intel-speed-s
 - `--base-freq`, `--turbo-freq`, `--core-power` — Turbostat frequency/power settings
 - `--sysfs-trace-setup`, `--sysfs-trace-cleanup` — Setup/cleanup commands for sysfs-trace
 - Run files must use `turbostat-interval`; the former `interval` parameter fails multiplex validation and affects neither perf bucketing nor stop-time processing
+- Rickshaw sends every enabled tool parameter to both start and stop; each script accepts the complete shared list and ignores opposite-phase options
 
 ## Conventions
 - Primary branch is `master`

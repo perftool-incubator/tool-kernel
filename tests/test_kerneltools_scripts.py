@@ -100,3 +100,51 @@ def test_invalid_turbostat_interval_value_fails(
     assert "--turbostat-interval must be a positive integer" in read_script_log(
         script_name, tmp_path
     )
+
+
+@pytest.mark.parametrize("script_name", ["kerneltools-start", "kerneltools-stop"])
+def test_scripts_accept_rickshaw_shared_parameter_list(script_name, tmp_path):
+    if script_name == "kerneltools-stop":
+        (tmp_path / "kerneltools-pids.txt").touch()
+    arguments = [
+        "--subtools",
+        "",
+        "--record-opts",
+        "-e cycles",
+        "--turbostat-interval",
+        "5",
+        "--perf-bucket-ms",
+        "4000",
+        "--base-freq",
+        "enable",
+        "--turbo-freq",
+        "enable",
+        "--core-power",
+        "enable",
+        "--trace-cmd-record-opts",
+        "-e sched",
+        "--sysfs-trace-setup",
+        "setup-command",
+        "--sysfs-trace-cleanup",
+        "cleanup-command",
+        "--sysfs-trace-collection",
+        "system",
+        "--perf-gen-local-report",
+    ]
+
+    result = run_script(script_name, arguments, tmp_path)
+
+    assert result.returncode == 0
+    log = read_script_log(script_name, tmp_path)
+    if script_name == "kerneltools-start":
+        assert "ignoring --sysfs-trace-cleanup during start" in log
+        assert "ignoring --sysfs-trace-collection during start" in log
+        assert "ignoring --perf-gen-local-report during start" in log
+    else:
+        assert "ignoring --record-opts during stop" in log
+        assert "ignoring --base-freq during stop" in log
+        assert "ignoring --turbo-freq during stop" in log
+        assert "ignoring --core-power during stop" in log
+        assert "ignoring --turbostat-interval during stop" in log
+        assert "ignoring --sysfs-trace-setup during stop" in log
+        assert "ignoring --trace-cmd-record-opts during stop" in log

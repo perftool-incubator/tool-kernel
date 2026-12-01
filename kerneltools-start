@@ -30,7 +30,7 @@ trace_cmd_record_opts=""
 sysfs_trace_setup_cmds=()
 
 echo "Processing arguments"
-longopts="subtools:,record-opts:,turbostat-interval:,perf-bucket-ms:,base-freq:,turbo-freq:,core-power:,trace-cmd-record-opts:,sysfs-trace-setup:,sysfs-trace-cleanup:"
+longopts="subtools:,record-opts:,turbostat-interval:,perf-bucket-ms:,base-freq:,turbo-freq:,core-power:,trace-cmd-record-opts:,sysfs-trace-setup:,sysfs-trace-cleanup:,sysfs-trace-collection:,perf-gen-local-report"
 if ! opts=$(getopt -o "" --longoptions "$longopts" -n "kerneltools-start" -- "$@"); then
     echo "Error processing arguments"
     exit 1
@@ -39,11 +39,16 @@ eval set -- "$opts";
 while true; do
     arg="$1"
     shift
+    if [ "$arg" == "--perf-gen-local-report" ]; then
+        echo "ignoring --perf-gen-local-report during start; it is applied during stop"
+        continue
+    fi
     val="$1"
     shift
     printf "arg: [%s]  val: [%s]\n" "$arg" "$val"
     case "$arg" in
         --sysfs-trace-cleanup)
+            echo "ignoring --sysfs-trace-cleanup during start; it is applied during stop"
             ;;
         --sysfs-trace-setup)
             sysfs_trace_setup_cmds+=("$val")
@@ -87,6 +92,9 @@ while true; do
         --trace-cmd-record-opts)
             trace_cmd_record_opts=$val
             echo "setting trace_cmd_record_opts=$trace_cmd_record_opts"
+            ;;
+        --sysfs-trace-collection)
+            echo "ignoring --sysfs-trace-collection during start; it is applied during stop"
             ;;
         --)
             break
