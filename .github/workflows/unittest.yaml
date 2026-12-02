@@ -1,0 +1,31 @@
+name: unittest
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kerneltools-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install pytest pytest-html
+
+      - name: Run unit tests
+        run: |
+          source .venv/bin/activate
+          pytest -v --html=report.html --self-contained-html tests/*.py
+
+      - name: Upload html report
+        uses: actions/upload-artifact@v7
+        with:
+          name: kerneltools-tests-report
+          path: report.html
