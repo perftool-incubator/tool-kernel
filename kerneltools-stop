@@ -14,14 +14,16 @@ echo
 
 # defaults
 subtools="turbostat"
-record_opts=""
 perf_gen_local_report=0
 perf_bucket_ms=3000
 sysfs_trace_cleanup_cmds=()
 sysfs_trace_collection="per-cpu"
 
-longopts="subtools:,record-opts:,interval:,perf-bucket-ms:,base-freq:,turbo-freq:,core-power:,perf-gen-local-report,sysfs-trace-setup:,sysfs-trace-cleanup:,sysfs-trace-collection:"
-opts=$(getopt -q -o "" --longoptions "$longopts" -n "getopt.sh" -- "$@");
+longopts="subtools:,record-opts:,turbostat-interval:,perf-bucket-ms:,base-freq:,turbo-freq:,core-power:,trace-cmd-record-opts:,perf-gen-local-report,sysfs-trace-setup:,sysfs-trace-cleanup:,sysfs-trace-collection:"
+if ! opts=$(getopt -o "" --longoptions "$longopts" -n "kerneltools-stop" -- "$@"); then
+    echo "Error processing arguments"
+    exit 1
+fi
 eval set -- "$opts";
 while true; do
     arg=$1
@@ -37,6 +39,7 @@ while true; do
             shift;
             ;;
         --sysfs-trace-setup)
+            echo "ignoring --sysfs-trace-setup during stop; it is applied during start"
             shift;
             ;;
         --subtools)
@@ -45,21 +48,30 @@ while true; do
             echo "subtools=$subtools"
             ;;
         --record-opts)
-            record_opts=$1
             shift;
-            echo "record_opts=$record_opts"
+            echo "ignoring --record-opts during stop; it is applied during start"
             ;;
         --base-freq)
             shift;
+            echo "ignoring --base-freq during stop; it is applied during start"
             ;;
         --core-power)
             shift;
+            echo "ignoring --core-power during stop; it is applied during start"
             ;;
         --turbo-freq)
             shift;
+            echo "ignoring --turbo-freq during stop; it is applied during start"
             ;;
-        --interval)
+        --turbostat-interval)
+            case "$1" in
+                ''|*[!0-9]*|0*)
+                    echo "--turbostat-interval must be a positive integer"
+                    exit 1
+                    ;;
+            esac
             shift;
+            echo "ignoring --turbostat-interval during stop; it is applied during start"
             ;;
         --perf-bucket-ms)
             perf_bucket_ms=$1
@@ -68,6 +80,10 @@ while true; do
             ;;
         --perf-gen-local-report)
             perf_gen_local_report=1
+            ;;
+        --trace-cmd-record-opts)
+            shift;
+            echo "ignoring --trace-cmd-record-opts during stop; it is applied during start"
             ;;
         --)
             shift;
