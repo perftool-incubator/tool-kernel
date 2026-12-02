@@ -25,6 +25,7 @@ jobs:
           pytest -v --html=report.html --self-contained-html tests/*.py
 
       - name: Upload html report
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: kerneltools-tests-report
